@@ -115,6 +115,7 @@
   .card p { margin: 0 0 14px; color: var(--muted); font-size: 14px; flex: 1; }
   .meta { display: flex; align-items: center; gap: 14px; font-size: 13px; color: var(--muted); }
   .meta .repo { margin-left: auto; color: var(--accent); }
+  .meta .private { margin-left: auto; }
   .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 6px; vertical-align: -1px; }
   .badge { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--accent); margin-bottom: 6px; }
 
@@ -213,6 +214,7 @@ const V = (name, cap) => ({ type: "video", src: `media/${name}.mp4`, poster: `me
 const I = (name, cap, fit) => ({ type: "img", src: `media/${name}.jpg`, cap, fit });
 
 // Edit this list to add, remove, or reword projects. Media lives in /media.
+// Set private: true for a repo visitors can't open: its card is shown without a link.
 const PROJECTS = [
   {
     repo: "3D-SDL-PLOTTER-GAME", title: "Ray-Traced FPS Arena", lang: "C++", featured: true,
@@ -308,12 +310,12 @@ const PROJECTS = [
     media: [I("weather", "Current weather and 5-day forecast (shown with sample data)", "contain")]
   },
   {
-    repo: "CSI-5328-Artificial-Intelligence-Homework-4-Deep-Neural-Networks-", title: "Deep Neural Networks (AI HW 4)", lang: "Other",
+    repo: "CSI-5328-Artificial-Intelligence-Homework-4-Deep-Neural-Networks-", title: "Deep Neural Networks (AI HW 4)", lang: "Other", private: true,
     desc: "Graduate Artificial Intelligence coursework on building and training deep neural networks.",
     tags: ["Deep learning", "Coursework"]
   },
   {
-    repo: "CSI-5328-Artificial-Intelligence-Homework-3-SVM-", title: "Support Vector Machines (AI HW 3)", lang: "Other",
+    repo: "CSI-5328-Artificial-Intelligence-Homework-3-SVM-", title: "Support Vector Machines (AI HW 3)", lang: "Other", private: true,
     desc: "Graduate Artificial Intelligence coursework on support vector machines and classification.",
     tags: ["SVM", "Coursework"]
   }
@@ -368,12 +370,12 @@ function render() {
   document.getElementById("grid").innerHTML = list.map(p => `
     <article class="card">
       ${mediaHTML(p)}
-      <a class="body" href="${GH + p.repo}">
+      <${p.private ? "div" : "a"} class="body"${p.private ? "" : ` href="${GH + p.repo}"`}>
         ${p.featured ? `<div class="badge">Featured</div>` : ""}
         <h3>${esc(p.title)}</h3>
         <p>${esc(p.desc)}</p>
-        <div class="meta"><span><span class="dot" style="background:${LANG_COLORS[p.lang] || LANG_COLORS.Other}"></span>${esc(p.lang)}</span><span class="repo">Code →</span></div>
-      </a>
+        <div class="meta"><span><span class="dot" style="background:${LANG_COLORS[p.lang] || LANG_COLORS.Other}"></span>${esc(p.lang)}</span>${p.private ? `<span class="private">Private repo</span>` : `<span class="repo">Code →</span>`}</div>
+      </${p.private ? "div" : "a"}>
     </article>`).join("");
   filters.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === active));
 }
